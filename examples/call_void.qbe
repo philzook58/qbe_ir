@@ -1,0 +1,12 @@
+# Call without assignment
+
+function $side(w %x) {
+@start
+    ret
+}
+
+function w $noop() {
+@start
+    call $side(w 1)
+    ret 0
+}

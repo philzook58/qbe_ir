@@ -1,0 +1,18 @@
+[project]
+name = "qbe-ir"
+version = "0.1.0"
+description = "QBE IR parser/renderer using Lark"
+readme = "CLAUDE.md"
+requires-python = ">=3.10"
+dependencies = [
+    "lark>=1.1.9",
+]
+
+[project.scripts]
+qbe-parse = "qbe_ir.cli:main"
+qbe-tests = "qbe_ir.cli:run_tests"
+
+[tool.uv]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

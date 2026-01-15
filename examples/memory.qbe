@@ -1,0 +1,17 @@
+# Memory operations
+
+data $buf = { z 32 }
+
+function w $write(l %p, w %v) {
+@start
+    storew %v, %p
+    %q =l add %p, 4
+    storew 123, %q
+    ret 0
+}
+
+function w $copy(l %dst, l %src) {
+@start
+    blit %src, %dst, 16
+    ret 0
+}

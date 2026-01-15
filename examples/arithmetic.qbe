@@ -1,0 +1,16 @@
+# Arithmetic and float constants
+
+function d $mix(d %a, d %b) {
+@start
+    %c =d add %a, %b
+    %d1 =d mul %c, d_0.5
+    ret %d1
+}
+
+function w $logic(w %x, w %y) {
+@start
+    %a =w and %x, %y
+    %b =w or %x, %y
+    %c =w xor %a, %b
+    ret %c
+}

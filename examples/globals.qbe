@@ -1,0 +1,16 @@
+# Linkage and globals
+
+section ".rodata" "a"
+data $msg = { b "ok", b 0 }
+
+thread data $tls = { w 7, w 11 }
+
+export function l $addr() {
+@start
+    ret $msg
+}
+
+export function l $tls_addr() {
+@start
+    ret thread $tls
+}

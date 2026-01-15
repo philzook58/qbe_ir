@@ -1,0 +1,12 @@
+# Control flow with phi and jnz
+
+function w $countdown(w %n) {
+@start
+    jmp @loop
+@loop
+    %x =w phi @start %n, @loop %x1
+    %x1 =w sub %x, 1
+    jnz %x1, @loop, @done
+@done
+    ret %x1
+}

@@ -1,0 +1,10 @@
+# Cast and copy operations
+
+function w $flip(s %f) {
+@start
+    %b0 =w cast %f
+    %b1 =w xor 2147483648, %b0
+    %rf =s cast %b1
+    %r =w copy %b1
+    ret %r
+}

@@ -1,0 +1,12 @@
+# Loads and pointer arithmetic
+
+data $arr = { w 10 20 30, w 0 }
+
+function w $sum(l %p) {
+@start
+    %a =w loadw %p
+    %p1 =l add %p, 4
+    %b =w loadw %p1
+    %c =w add %a, %b
+    ret %c
+}

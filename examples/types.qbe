@@ -1,0 +1,16 @@
+# Aggregate and data examples
+
+type :vec4 = align 16 { w 4 }
+type :pair = { l, l }
+type :un = { { b } { s } }
+type :opaque = align 16 { 32 }
+
+section ".init_array"
+data $.init = { l $init_fn }
+
+export data $blob = align 8 { b 1 2 3 4, w 100, l $blob }
+
+export function $init_fn() {
+@start
+    ret
+}
