@@ -1,3 +1,4 @@
+from .cgen import render_module_c
 from .parse import parse_file, parse_text
 from .render import render_module
 from .types import (
@@ -91,4 +92,5 @@ __all__ = [
     "parse_file",
     "parse_text",
     "render_module",
+    "render_module_c",
 ]

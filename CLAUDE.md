@@ -16,3 +16,6 @@ Notes:
 - Sanity checks:
   - `qbe -o /tmp/<name>.s examples/<name>.qbe`
   - `python qbe.py examples/*.qbe`
+- Always run tests after changes: `python -m unittest discover -v -s tests`
+- Always run `ruff check .`
+- Always run `uvx ty check .`

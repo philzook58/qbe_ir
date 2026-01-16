@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import List, Optional, Union
+from typing import List, Optional, TypeAlias, Union
 
 
 class BaseType(Enum):
@@ -115,9 +115,7 @@ class Linkage:
     section: Optional[Section] = None
 
 
-@dataclass(frozen=True)
-class AggregateRef:
-    name: str
+AggregateRef: TypeAlias = str
 
 
 AbiType = Union[BaseType, SubwordType, AggregateRef]
@@ -128,14 +126,10 @@ class Temp:
     name: str
 
 
-@dataclass(frozen=True)
-class Global:
-    name: str
+Global: TypeAlias = str
 
 
-@dataclass(frozen=True)
-class Label:
-    name: str
+Label: TypeAlias = str
 
 
 class ConstKind(Enum):

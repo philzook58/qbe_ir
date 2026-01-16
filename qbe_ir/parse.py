@@ -7,7 +7,6 @@ from lark import Lark, Transformer, v_args
 
 from .types import (
     AbiType,
-    AggregateRef,
     BaseType,
     BlitInstr,
     Block,
@@ -20,11 +19,11 @@ from .types import (
     DataString,
     ExtType,
     FuncDef,
-    Global,
     Hlt,
+    Instruction,
     Jmp,
     Jnz,
-    Label,
+    Jump,
     Linkage,
     LinkageKind,
     Module,
@@ -137,7 +136,9 @@ data_item: GLOBAL ["+" SIGNED_INT]
 
 // Functions
 
-funcdef: linkage* "function" [abity] GLOBAL "(" [param_list] ")" NL? "{" NL block+ "}"
+funcdef: linkage* "function" ret_type? GLOBAL "(" [param_list] ")" NL? "{" NL block+ "}"
+
+ret_type: abity
 
 param_list: param ("," param)*
 
@@ -224,16 +225,16 @@ class QbeTransformer(Transformer):
         return SubwordType(str(token))
 
     def AGGNAME(self, token):
-        return AggregateRef(str(token)[1:])
+        return str(token)[1:]
 
     def GLOBAL(self, token):
-        return Global(str(token)[1:])
+        return str(token)[1:]
 
     def TEMP(self, token):
         return Temp(str(token)[1:])
 
     def LABEL(self, token):
-        return Label(str(token)[1:])
+        return str(token)[1:]
 
     def SIGNED_INT(self, token):
         return int(token)
@@ -242,7 +243,7 @@ class QbeTransformer(Transformer):
         return str(token)
 
     def ESCAPED_STRING(self, token):
-        return str(token)[1:-1]
+        return DataString(str(token)[1:-1])
 
     def SECNAME(self, token):
         return str(token)[1:-1]
@@ -263,10 +264,10 @@ class QbeTransformer(Transformer):
         return Const(kind=ConstKind.DOUBLE, value=str(value))
 
     def global_const(self, value):
-        return Const(kind=ConstKind.GLOBAL, value=value.name)
+        return Const(kind=ConstKind.GLOBAL, value=value)
 
     def thread_const(self, value):
-        return Const(kind=ConstKind.THREAD_GLOBAL, value=value.name)
+        return Const(kind=ConstKind.THREAD_GLOBAL, value=value)
 
     def dynconst(self, value):
         return value
@@ -282,9 +283,9 @@ class QbeTransformer(Transformer):
 
     def typedef(self, *items):
         linkages = [item for item in items if isinstance(item, tuple)]
-        name = next(item for item in items if isinstance(item, AggregateRef))
+        name = next(item for item in items if isinstance(item, str))
         type_def = items[-1]
-        type_def.name = name.name
+        type_def.name = name
         type_def.linkage = merge_linkage(linkages)
         return type_def
 
@@ -333,7 +334,7 @@ class QbeTransformer(Transformer):
 
     def datadef(self, *items):
         linkages = [item for item in items if isinstance(item, tuple)]
-        name = next(item for item in items if isinstance(item, Global))
+        name = next(item for item in items if isinstance(item, str))
         align = None
         fields = []
         for item in items:
@@ -341,7 +342,7 @@ class QbeTransformer(Transformer):
                 align = item
             if isinstance(item, list):
                 fields = item
-        return DataDef(name=name.name, align=align, fields=fields, linkage=merge_linkage(linkages))
+        return DataDef(name=name, align=align, fields=fields, linkage=merge_linkage(linkages))
 
     def data_align(self, value):
         return value
@@ -358,32 +359,35 @@ class QbeTransformer(Transformer):
         return DataField()
 
     def data_item(self, *items):
-        if len(items) == 2 and isinstance(items[0], Global):
-            return SymbolOffset(name=items[0].name, offset=items[1])
-        if len(items) == 1 and isinstance(items[0], Global):
-            return SymbolOffset(name=items[0].name)
+        if len(items) == 2 and isinstance(items[0], str):
+            return SymbolOffset(name=items[0], offset=items[1])
         if len(items) == 1 and isinstance(items[0], str):
-            return DataString(items[0])
+            return SymbolOffset(name=items[0])
+        if len(items) == 1 and isinstance(items[0], DataString):
+            return items[0]
         return items[0]
 
     def funcdef(self, *items):
         linkages = [item for item in items if isinstance(item, tuple)]
-        name = next(item for item in items if isinstance(item, Global))
+        name = next(item for item in items if isinstance(item, str))
         blocks = [item for item in items if isinstance(item, Block)]
         params = []
         ret_type: Optional[AbiType] = None
         for item in items:
             if isinstance(item, list):
                 params = item
-            if isinstance(item, (BaseType, SubwordType, AggregateRef)):
-                ret_type = item
+            if isinstance(item, tuple) and item[0] == "ret":
+                ret_type = item[1]
         return FuncDef(
-            name=name.name,
+            name=name,
             ret_type=ret_type,
             params=params,
             blocks=blocks,
             linkage=merge_linkage(linkages),
         )
+
+    def ret_type(self, value):
+        return ("ret", value)
 
     def param_list(self, *params):
         return list(params)
@@ -402,8 +406,8 @@ class QbeTransformer(Transformer):
 
     def block(self, label, *items):
         phis: List[Phi] = []
-        instrs: List = []
-        jump: Optional = None
+        instrs: List[Instruction] = []
+        jump: Optional[Jump] = None
         for item in items:
             if isinstance(item, Phi):
                 phis.append(item)

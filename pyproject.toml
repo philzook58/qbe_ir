@@ -16,3 +16,8 @@ qbe-tests = "qbe_ir.cli:run_tests"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "ty>=0.0.12",
+]

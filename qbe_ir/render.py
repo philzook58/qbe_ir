@@ -6,6 +6,7 @@ from .types import (
     AbiType,
     AggregateRef,
     AssignOp,
+    BaseType,
     BlitInstr,
     Block,
     CallInstr,
@@ -146,11 +147,11 @@ def render_param(param: Param) -> str:
         return "..."
     if param.kind == ParamKind.ENV:
         return f"env %{param.name}"
-    return f"{render_abity(param.typ)} %{param.name}"
+    return f"{render_abity(param.typ or BaseType.L)} %{param.name}"
 
 
 def render_block(block: Block) -> str:
-    lines = [f"@{block.label.name}"]
+    lines = [f"@{block.label}"]
     for phi in block.phis:
         lines.append(render_phi(phi))
     for instr in block.instrs:
@@ -160,7 +161,7 @@ def render_block(block: Block) -> str:
 
 
 def render_phi(phi) -> str:
-    args = ", ".join(f"@{arg.label.name} {render_value(arg.value)}" for arg in phi.args)
+    args = ", ".join(f"@{arg.label} {render_value(arg.value)}" for arg in phi.args)
     return f"%{phi.dest.name} ={phi.typ.value} phi {args}"
 
 
@@ -170,7 +171,7 @@ def render_instruction(instr) -> str:
         return f"%{instr.dest.name} ={instr.typ.value} {instr.op} {args}"
     if isinstance(instr, CallInstr):
         args = ", ".join(f"{render_abity(arg.typ)} {render_value(arg.value)}" for arg in instr.args)
-        call = f"call ${instr.callee.name}({args})"
+        call = f"call ${instr.callee}({args})"
         if instr.dest is None or instr.typ is None:
             return call
         return f"%{instr.dest.name} ={instr.typ.value} {call}"
@@ -183,9 +184,9 @@ def render_instruction(instr) -> str:
 
 def render_jump(jump: Jump) -> str:
     if isinstance(jump, Jmp):
-        return f"jmp @{jump.label.name}"
+        return f"jmp @{jump.label}"
     if isinstance(jump, Jnz):
-        return f"jnz {render_value(jump.cond)}, @{jump.if_true.name}, @{jump.if_false.name}"
+        return f"jnz {render_value(jump.cond)}, @{jump.if_true}, @{jump.if_false}"
     if isinstance(jump, Ret):
         if jump.value is None:
             return "ret"
@@ -197,7 +198,7 @@ def render_jump(jump: Jump) -> str:
 
 def render_operand(value: Union[Value, Label]) -> str:
     if isinstance(value, Label):
-        return f"@{value.name}"
+        return f"@{value}"
     return render_value(value)
 
 
@@ -225,13 +226,13 @@ def render_const(const: Const) -> str:
 
 def render_abity(value: AbiType) -> str:
     if isinstance(value, AggregateRef):
-        return f":{value.name}"
+        return f":{value}"
     return value.value
 
 
 def render_subty(value: Union[ExtType, AggregateRef]) -> str:
     if isinstance(value, AggregateRef):
-        return f":{value.name}"
+        return f":{value}"
     return value.value
 
 

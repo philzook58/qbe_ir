@@ -1,23 +1,34 @@
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 from typing import Sequence
 
+from .cgen import render_module_c
 from .parse import parse_file
 from .render import render_module
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = list(argv) if argv is not None else sys.argv[1:]
-    if not args:
-        raise SystemExit("usage: qbe-parse <file.qbe> [more.qbe]")
-    for idx, name in enumerate(args):
+    parser = argparse.ArgumentParser(prog="qbe-parse")
+    parser.add_argument("files", nargs="+", help="QBE input files")
+    parser.add_argument(
+        "-c",
+        "--c",
+        action="store_true",
+        help="render as C code instead of QBE",
+    )
+    args = parser.parse_args(list(argv) if argv is not None else sys.argv[1:])
+    for idx, name in enumerate(args.files):
         module = parse_file(Path(name))
         if idx:
             print()
         print(f"# {name}")
-        print(render_module(module), end="")
+        if args.c:
+            print(render_module_c(module), end="")
+        else:
+            print(render_module(module), end="")
     return 0
 
 
